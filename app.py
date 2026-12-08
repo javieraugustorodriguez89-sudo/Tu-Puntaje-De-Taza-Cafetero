@@ -56,11 +56,37 @@ ESTILO = """
 .cafe-puntos small { font: 500 1.02rem sans-serif; }
 [data-testid="stForm"] { background: #fffcf5; border: 1px solid #e3dac9; }
 [data-testid="stForm"] [data-testid="stWidgetLabel"] p { color: #26332a; }
-[data-testid="stForm"] [data-baseweb="select"] > div,
-[data-testid="stForm"] [data-baseweb="input"] {
-    color-scheme: light; background: #fffaf1; color: #26332a;
+[data-testid="stForm"] .react-aria-ComboBox > div:has(> input[role="combobox"]),
+[data-testid="stForm"] [data-testid="stNumberInputContainer"] {
+    color-scheme: light; background: #fffaf1; color: #26332a; border-color: #a89c89;
 }
-[data-testid="stForm"] input { color: #26332a; }
+[data-testid="stForm"] .react-aria-ComboBox > div:has(> input[role="combobox"]):focus-within,
+[data-testid="stForm"] [data-testid="stNumberInputContainer"]:focus-within {
+    outline: 2px solid #3e604b; outline-offset: 1px;
+}
+[data-testid="stForm"] input { color: #26332a; caret-color: #26332a; }
+[data-testid="stForm"] input::placeholder { color: #5e695f; opacity: 1; }
+[data-testid="stForm"] .react-aria-ComboBox button,
+[data-testid="stForm"] [data-testid="stNumberInputContainer"] button {
+    background: transparent; color: #3e604b;
+}
+[data-testid="stForm"] .react-aria-ComboBox button:hover,
+[data-testid="stForm"] [data-testid="stNumberInputContainer"] button:enabled:hover {
+    background: #e8eee3;
+}
+[data-testid="stForm"] [data-testid="stNumberInputContainer"] button:disabled {
+    color: #70796f;
+}
+[data-testid="stSelectboxVirtualDropdown"],
+[data-testid="stSelectboxVirtualDropdown"] [role="option"] {
+    background: #fffaf1; color: #26332a;
+}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"]:is(:hover, [data-focused]) {
+    background: #e8eee3;
+}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][aria-selected="true"] {
+    background: #dce9da; font-weight: 600;
+}
 [data-testid="stFormSubmitButton"] button {
     background: #9a4a35; border-color: #9a4a35; color: #fff8e9;
 }
@@ -157,9 +183,9 @@ def main():
 
     entrada, salida = st.columns([1.8, 1], gap="large")
     with entrada:
-        with st.form("datos_lote", border=True):
+        with st.form("datos_lote", border=True, enter_to_submit=False):
             st.subheader("Datos del lote")
-            st.caption("Deja en blanco los datos que desconozcas.")
+            st.caption("Escribe los valores numéricos directamente. Deja en blanco los datos que desconozcas.")
             origen, proceso = st.columns(2)
             with origen:
                 pais = st.selectbox("País de origen", categorias["pais"], index=None, placeholder="Seleccionar")
@@ -168,13 +194,24 @@ def main():
                 beneficio = st.selectbox("Método de beneficio", categorias["beneficio"], index=None, placeholder="Seleccionar")
                 color = st.selectbox("Color del grano", categorias["color"], index=None, placeholder="Seleccionar")
             medidas, defectos = st.columns(2)
+            indicacion = "Escribir valor"
             with medidas:
-                altitud = st.number_input("Altitud (m s. n. m.)", 0.0, 2500.0, value=None, step=1.0)
-                humedad = st.number_input("Humedad (%)", 0.0, 100.0, value=None, step=0.1)
-                peso = st.number_input("Peso total del lote (kg)", 0.0, value=None, step=1.0)
+                altitud = st.number_input(
+                    "Altitud (m s. n. m.)", 0.0, 2500.0, value=None, step=1.0, placeholder=indicacion,
+                )
+                humedad = st.number_input(
+                    "Humedad (%)", 0.0, 100.0, value=None, step=0.1, placeholder=indicacion,
+                )
+                peso = st.number_input(
+                    "Peso total del lote (kg)", 0.0, value=None, step=1.0, placeholder=indicacion,
+                )
             with defectos:
-                primarios = st.number_input("Defectos primarios", min_value=0, value=None, step=1)
-                secundarios = st.number_input("Defectos secundarios", min_value=0, value=None, step=1)
+                primarios = st.number_input(
+                    "Defectos primarios", min_value=0, value=None, step=1, placeholder=indicacion,
+                )
+                secundarios = st.number_input(
+                    "Defectos secundarios", min_value=0, value=None, step=1, placeholder=indicacion,
+                )
             calcular = st.form_submit_button("Estimar puntaje de taza")
 
     with salida:
